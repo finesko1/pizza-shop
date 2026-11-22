@@ -22,20 +22,20 @@ final class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $token = $this->auth->login(LoginDTO::fromArray($request->validated()));
+        $token = $this->auth->login(data: LoginDTO::fromArray(data: $request->validated()));
 
         if ($token === null) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        return $this->respondWithToken($token, $this->auth->user());
+        return $this->respondWithToken(token: $token, user: $this->auth->user());
     }
 
     public function register(RegisterRequest $request): JsonResponse
     {
-        $token = $this->auth->register(RegisterDTO::fromArray($request->validated()));
+        $token = $this->auth->register(data: RegisterDTO::fromArray(data: $request->validated()));
 
-        return $this->respondWithToken($token, $this->auth->user(), Response::HTTP_CREATED);
+        return $this->respondWithToken(token: $token, user: $this->auth->user(), status: Response::HTTP_CREATED);
     }
 
     public function me(): JsonResponse
@@ -52,7 +52,7 @@ final class AuthController extends Controller
 
     public function refresh(): JsonResponse
     {
-        return $this->respondWithToken($this->auth->refresh(), $this->auth->user());
+        return $this->respondWithToken(token: $this->auth->refresh(), user: $this->auth->user());
     }
 
     protected function respondWithToken(string $token, ?User $user, int $status = 200): JsonResponse
@@ -61,7 +61,7 @@ final class AuthController extends Controller
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => $this->auth->tokenTtl(),
-            'user' => $user ? new UserResource($user) : null,
+            'user' => $user ? new UserResource(resource: $user) : null,
         ], $status);
     }
 }

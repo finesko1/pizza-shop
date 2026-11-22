@@ -32,13 +32,13 @@ final class AuthControllerTest extends TestCase
                 'user' => ['id', 'name', 'email', 'role'],
             ]);
 
-        self::assertNotEmpty($response->json('access_token'));
+        self::assertNotEmpty($response->json(key: 'access_token'));
 
-        $this->withHeader('Authorization', 'Bearer ' . $response->json('access_token'))
+        $this->withHeader('Authorization', 'Bearer ' . $response->json(key: 'access_token'))
             ->getJson('/api/auth/me')
             ->assertOk()
-            ->assertJsonPath('name', $payload['name'])
-            ->assertJsonPath('email', $payload['email']);
+            ->assertJsonPath(path: 'name', expect: $payload['name'])
+            ->assertJsonPath(path: 'email', expect: $payload['email']);
 
         $this->assertDatabaseHas('users', [
             'name' => $payload['name'],
@@ -64,13 +64,13 @@ final class AuthControllerTest extends TestCase
         $response = $this->postJson('api/auth/register', $payload);
 
         $response->assertUnprocessable()
-            ->assertJsonValidationErrors(['email']);
+            ->assertJsonValidationErrors(errors: ['email']);
     }
 
     // POST /api/auth/login (login)
     public function testLoginWithCorrectCredentials(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->create(attributes: [
             'name' => 'name',
             'email' => 'email@mail.com',
             'password' => 'currentpassword',
@@ -91,18 +91,18 @@ final class AuthControllerTest extends TestCase
                 'user' => ['id', 'name', 'email', 'role'],
             ]);
 
-        self::assertNotEmpty($response->json('access_token'));
+        self::assertNotEmpty($response->json(key: 'access_token'));
 
-        $this->withHeader('Authorization', 'Bearer ' . $response->json('access_token'))
+        $this->withHeader('Authorization', 'Bearer ' . $response->json(key: 'access_token'))
             ->getJson('/api/auth/me')
             ->assertOk()
-            ->assertJsonPath('name', $user->name)
-            ->assertJsonPath('email', $user->email);
+            ->assertJsonPath(path: 'name', expect: $user->name)
+            ->assertJsonPath(path: 'email', expect: $user->email);
     }
 
     public function testLoginWithIncorrectCredentials(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->create(attributes: [
             'name' => 'name',
             'email' => 'email@mail.com',
             'password' => 'currentpassword',
