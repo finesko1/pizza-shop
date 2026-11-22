@@ -1,13 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Enums\UserRoleEnum;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-class UserSeeder extends Seeder
+final class UserSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -19,8 +20,8 @@ class UserSeeder extends Seeder
             [
                 'email'     => 'admin@mail.ru',
                 'role'      => UserRoleEnum::Admin,
-                'password'  => 'adminpassword'
-            ]
+                'password'  => 'adminpassword',
+            ],
         );
 
         User::query()->firstOrCreate(
@@ -28,8 +29,8 @@ class UserSeeder extends Seeder
             [
                 'email'     => 'user@mail.ru',
                 'role'      => UserRoleEnum::User,
-                'password'  => 'userpassword'
-            ]
+                'password'  => 'userpassword',
+            ],
         );
 
         User::query()->firstOrCreate(
@@ -37,8 +38,8 @@ class UserSeeder extends Seeder
             [
                 'email'     => 'guest@mail.ru',
                 'role'      => UserRoleEnum::Guest,
-                'password'  => 'guestpassword'
-            ]
+                'password'  => 'guestpassword',
+            ],
         );
 
         if (app()->environment(['local', 'testing'])) {

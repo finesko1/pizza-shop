@@ -1,17 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class AuthControllerTest extends TestCase
+final class AuthControllerTest extends TestCase
 {
     use RefreshDatabase;
 
     // POST /api/auth/register (register)
-    public function test_register_with_correct_credentials(): void
+    public function testRegisterWithCorrectCredentials(): void
     {
         $payload = [
             'name' => 'name',
@@ -27,10 +29,10 @@ class AuthControllerTest extends TestCase
                 'access_token',
                 'token_type',
                 'expires_in',
-                'user' => ['id', 'name', 'email', 'role']
+                'user' => ['id', 'name', 'email', 'role'],
             ]);
 
-        $this->assertNotEmpty($response->json('access_token'));
+        self::assertNotEmpty($response->json('access_token'));
 
         $this->withHeader('Authorization', 'Bearer ' . $response->json('access_token'))
             ->getJson('/api/auth/me')
@@ -44,7 +46,7 @@ class AuthControllerTest extends TestCase
         ]);
     }
 
-    public function test_register_with_non_unique_credentials(): void
+    public function testRegisterWithNonUniqueCredentials(): void
     {
         User::create([
             'name' => 'name',
@@ -65,13 +67,13 @@ class AuthControllerTest extends TestCase
             ->assertJsonValidationErrors(['email']);
     }
 
-    //POST /api/auth/login (login)
-    public function test_login_with_correct_credentials(): void
+    // POST /api/auth/login (login)
+    public function testLoginWithCorrectCredentials(): void
     {
         $user = User::factory()->create([
             'name' => 'name',
             'email' => 'email@mail.com',
-            'password' => 'currentpassword'
+            'password' => 'currentpassword',
         ]);
 
         $payload = [
@@ -86,10 +88,10 @@ class AuthControllerTest extends TestCase
                 'access_token',
                 'token_type',
                 'expires_in',
-                'user' => ['id', 'name', 'email', 'role']
+                'user' => ['id', 'name', 'email', 'role'],
             ]);
 
-        $this->assertNotEmpty($response->json('access_token'));
+        self::assertNotEmpty($response->json('access_token'));
 
         $this->withHeader('Authorization', 'Bearer ' . $response->json('access_token'))
             ->getJson('/api/auth/me')
@@ -98,12 +100,12 @@ class AuthControllerTest extends TestCase
             ->assertJsonPath('email', $user->email);
     }
 
-    public function test_login_with_incorrect_credentials(): void
+    public function testLoginWithIncorrectCredentials(): void
     {
         $user = User::factory()->create([
             'name' => 'name',
             'email' => 'email@mail.com',
-            'password' => 'currentpassword'
+            'password' => 'currentpassword',
         ]);
 
         $payload = [
