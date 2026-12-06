@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Services;
+namespace App\Services\Auth;
 
-use App\DTO\LoginDTO;
-use App\DTO\RegisterDTO;
 use App\Models\User;
+use App\Services\Auth\DTO\LoginDTO;
+use App\Services\Auth\DTO\RegisterDTO;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Tymon\JWTAuth\JWTGuard;
 
@@ -23,7 +23,7 @@ final readonly class AuthService
 
     public function register(RegisterDTO $data): string
     {
-        $user = User::create($data->toArray());
+        $user = User::create($data->toArray())->refresh();
 
         return $this->guard()->login(user: $user);
     }
@@ -42,7 +42,11 @@ final readonly class AuthService
 
     public function refresh(): string
     {
-        return $this->guard()->refresh();
+        $guard = $this->guard();
+        $token = $guard->refresh();
+        $guard->setToken(token: $token);
+
+        return $token;
     }
 
     public function tokenTtl(): int
