@@ -15,11 +15,15 @@ Route::prefix('auth')->group(callback: static function (): void {
     Route::post('refresh', [AuthController::class, 'refresh']);
 });
 
+Route::apiResource('products', ProductController::class)
+    ->only(methods: ['index', 'show']);
+
 Route::middleware('auth:api')->group(callback: static function (): void {
     Route::prefix('auth')->group(callback: static function (): void {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
     });
 
-    Route::apiResource('products', ProductController::class);
+    Route::apiResource('products', ProductController::class)
+        ->except(methods: ['index', 'show']);
 });

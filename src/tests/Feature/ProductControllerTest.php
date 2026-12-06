@@ -21,12 +21,9 @@ final class ProductControllerTest extends TestCase
     // GET /api/products (index)
     public function testIndexReturnsPaginatedProductsList(): void
     {
-        $token = $this->tokenFor(User::factory()->user()->create());
-
         Product::factory()->count(8)->create();
 
-        $response = $this->withToken($token)
-            ->getJson('/api/products?limit=2&page=1');
+        $response = $this->getJson('/api/products?limit=2&page=1');
 
         $response
             ->assertOk()
@@ -46,10 +43,7 @@ final class ProductControllerTest extends TestCase
     // GET /api/products (index)
     public function testIndexFailsWithInvalidPaginationParameters(): void
     {
-        $token = $this->tokenFor(User::factory()->user()->create());
-
-        $this->withToken($token)
-            ->getJson('/api/products?limit=-10&page=abc')
+        $this->getJson('/api/products?limit=-10&page=abc')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(errors: ['limit', 'page']);
     }
@@ -90,11 +84,9 @@ final class ProductControllerTest extends TestCase
     // GET /api/products/{product} (show)
     public function testShowReturnsSingleProduct(): void
     {
-        $token = $this->tokenFor(User::factory()->user()->create());
         $product = Product::factory()->pepperoni()->create();
 
-        $response = $this->withToken($token)
-            ->getJson("/api/products/{$product->id}");
+        $response = $this->getJson("/api/products/{$product->id}");
 
         $response
             ->assertOk()
@@ -109,23 +101,17 @@ final class ProductControllerTest extends TestCase
     // GET /api/products/{product} (show)
     public function testShowReturns404ForNonExistentOrInvalidBigintId(): void
     {
-        $token = $this->tokenFor(User::factory()->user()->create());
-
-        $this->withToken($token)
-            ->getJson('/api/products/999999')
+        $this->getJson('/api/products/999999')
             ->assertNotFound();
 
-        $this->withToken($token)
-            ->getJson('/api/products/9223372036854775808')
+        $this->getJson('/api/products/9223372036854775808')
             ->assertNotFound();
 
         $product = Product::factory()->create();
-        $this->withToken($token)
-            ->getJson("/api/products/000{$product->id}")
+        $this->getJson("/api/products/000{$product->id}")
             ->assertNotFound();
 
-        $this->withToken($token)
-            ->getJson('/api/products/abc')
+        $this->getJson('/api/products/abc')
             ->assertNotFound();
     }
 
@@ -166,6 +152,21 @@ final class ProductControllerTest extends TestCase
             ->assertJsonValidationErrors(errors: ['price']);
     }
 
+    // POST/PATCH/DELETE /api/products/{product} (update)
+    public function testGuestWithoutTokenCantEditProduct(): void
+    {
+        $product = Product::factory()->pepperoni()->create();
+
+        $this->postJson('/api/products', ProductPayload::pepperoni())
+            ->assertUnauthorized();
+
+        $this->patchJson("/api/products/{$product->id}", ProductPayload::margaritaUpdate())
+            ->assertUnauthorized();
+
+        $this->delete("/api/products/{$product->id}")
+            ->assertUnauthorized();
+    }
+
     // DELETE /api/products/{product} (destroy)
     public function testDestroyDeletesExistingProduct(): void
     {
@@ -198,10 +199,26 @@ final class ProductControllerTest extends TestCase
         $product = Product::factory()->pepperoni()->create();
 
         $this->getJson('/api/products')
-            ->assertUnauthorized();
+            ->assertOk();
 
         $this->getJson("/api/products/{$product->id}")
+            ->assertOk();
+    }
+
+    public function testGuestWithoutTokenCantEditProductsCatalog(): void
+    {
+        $product = Product::factory()->pepperoni()->create();
+
+        $this->postJson('/api/products', ProductPayload::pepperoni())
             ->assertUnauthorized();
+
+        $this->patchJson("/api/products/{$product->id}", ProductPayload::margaritaUpdate())
+            ->assertUnauthorized();
+
+        $this->deleteJson("/api/products/{$product->id}")
+            ->assertUnauthorized();
+
+        $this->assertDatabaseCount('products', 1);
     }
 
     #[DataProvider('provideAuthorizedUserCanReadProductsCatalogCases')]
@@ -242,7 +259,7 @@ final class ProductControllerTest extends TestCase
             ->assertForbidden();
 
         $this->withToken($token) // update
-            ->putJson("/api/products/{$product->id}", ProductPayload::margaritaUpdate())
+            ->patchJson("/api/products/{$product->id}", ProductPayload::margaritaUpdate())
             ->assertForbidden();
 
         $this->withToken($token) // destroy
@@ -274,7 +291,7 @@ final class ProductControllerTest extends TestCase
             ->assertCreated();
 
         $this->withToken($token) // update
-            ->putJson("/api/products/{$product->id}", ProductPayload::margaritaUpdate())
+            ->patchJson("/api/products/{$product->id}", ProductPayload::margaritaUpdate())
             ->assertOk();
 
         $this->withToken($token) // destroy
